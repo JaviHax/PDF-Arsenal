@@ -70,6 +70,19 @@
 
 See **[DOCUMENTATION.md](DOCUMENTATION.md)** for the full payload reference, PDF construction details, and the API surface.
 
+## 📸 The UI
+
+<p align="center">
+  <img src="assets/screenshot.png" alt="PDF Arsenal web UI — dark theme with target configuration sidebar, output directory, logo upload, and payload selection" width="900">
+</p>
+
+<p align="center">
+  <sub>
+    Left: target configuration, absolute-path validator, drag-and-drop logo upload, and the collapsible payload catalog with a one-click <b>Test All Conditions</b> toggle.<br>
+    Right: live results grid, grouped by category, with per-file download links.
+  </sub>
+</p>
+
 ## 📋 Payload catalog
 
 Payloads are numbered by impact severity. `01` proves JS execution; `10`–`11` exfiltrate credentials through **native PDF forms with no JavaScript required**.
