@@ -275,3 +275,4 @@ PDF Arsenal is published under the MIT license for **authorized security researc
 ## 📜 License
 
 [MIT](LICENSE) © JaviHax
+
