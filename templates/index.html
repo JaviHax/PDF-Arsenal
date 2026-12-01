@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Arsenal</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-card: #161b22;
+    --bg-input: #0d1117;
+    --bg-hover: #1c2129;
+    --border: #30363d;
+    --border-focus: #58a6ff;
+    --border-error: #f85149;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --accent-hover: #79c0ff;
+    --green: #3fb950;
+    --red: #f85149;
+    --orange: #d29922;
+    --purple: #bc8cff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+  }
+
+  .header {
+    border-bottom: 1px solid var(--border); padding: 20px 32px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .header h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.5px; }
+  .header .badge {
+    background: var(--accent); color: var(--bg); font-size: 11px;
+    font-weight: 600; padding: 2px 8px; border-radius: 10px; text-transform: uppercase;
+  }
+  .header .sub { color: var(--text-dim); font-size: 13px; margin-left: auto; }
+
+  .layout {
+    display: grid; grid-template-columns: 460px 1fr; min-height: calc(100vh - 65px);
+  }
+  .sidebar { border-right: 1px solid var(--border); padding: 24px; overflow-y: auto; }
+  .main { padding: 24px 32px; overflow-y: auto; }
+
+  .section-title {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--text-dim); margin-bottom: 12px;
+  }
+
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+  .field label .hint { color: var(--text-dim); font-weight: 400; }
+  .field label .required { color: var(--red); font-weight: 600; }
+
+  .field input[type="text"], .field textarea {
+    width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 12px; color: var(--text); font-size: 13px;
+    font-family: 'SF Mono', 'Fira Code', monospace; outline: none;
+    transition: border-color 0.15s;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--border-focus); }
+  .field input.error { border-color: var(--border-error); }
+  .field textarea { resize: vertical; min-height: 60px; }
+
+  .field-error { font-size: 11px; color: var(--red); margin-top: 4px; display: none; }
+  .field-error.show { display: block; }
+
+  .field-status {
+    font-size: 11px; margin-top: 4px; display: none;
+  }
+  .field-status.show { display: block; }
+  .field-status.ok { color: var(--green); }
+  .field-status.warn { color: var(--orange); }
+  .field-status.err { color: var(--red); }
+
+  .field input.valid { border-color: var(--green); }
+  .field input.warning { border-color: var(--orange); }
+
+  .file-upload {
+    border: 1px dashed var(--border); border-radius: 6px; padding: 16px;
+    text-align: center; cursor: pointer; transition: border-color 0.15s; position: relative;
+  }
+  .file-upload:hover { border-color: var(--accent); }
+  .file-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .file-upload .label { font-size: 13px; color: var(--text-dim); }
+  .file-upload .label strong { color: var(--accent); }
+  .file-upload .preview { max-width: 100px; max-height: 60px; margin-top: 8px; border-radius: 4px; }
+
+  /* Select All bar */
+  .select-all-bar {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+    background: var(--accent); border-radius: 6px; cursor: pointer;
+    margin-bottom: 10px; transition: background 0.15s; user-select: none;
+  }
+  .select-all-bar:hover { background: var(--accent-hover); }
+  .select-all-bar input { accent-color: var(--bg); flex-shrink: 0; }
+  .select-all-bar .bar-label { font-size: 13px; font-weight: 700; color: var(--bg); }
+  .select-all-bar .bar-count { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--bg); opacity: 0.8; }
+
+  /* Category accordion */
+  .cat-accordion { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+
+  .cat-header {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px;
+    cursor: pointer; transition: border-color 0.15s; user-select: none;
+  }
+  .cat-header:hover { border-color: var(--accent); }
+  .cat-header input { accent-color: var(--accent); flex-shrink: 0; }
+
+  .cat-header .cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .cat-header .cat-info { flex: 1; min-width: 0; }
+  .cat-header .cat-label { font-size: 13px; font-weight: 600; }
+  .cat-header .cat-desc-short { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .cat-header .cat-count { font-size: 11px; color: var(--text-dim); white-space: nowrap; flex-shrink: 0; }
+  .cat-header .chevron {
+    width: 16px; height: 16px; stroke: var(--text-dim); fill: none;
+    stroke-width: 2; flex-shrink: 0; transition: transform 0.2s;
+  }
+  .cat-header.open .chevron { transform: rotate(180deg); }
+
+  /* Payload list inside category */
+  .cat-payloads {
+    max-height: 0; overflow: hidden; transition: max-height 0.3s ease;
+    margin-left: 18px; border-left: 2px solid var(--border); padding-left: 0;
+  }
+  .cat-payloads.open { max-height: 2000px; }
+
+  .payload-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    transition: background 0.1s; cursor: pointer;
+  }
+  .payload-item:last-child { border-bottom: none; }
+  .payload-item:hover { background: var(--bg-hover); }
+  .payload-item input { accent-color: var(--accent); flex-shrink: 0; margin-top: 3px; }
+
+  .payload-item .p-info { flex: 1; }
+  .payload-item .p-label { font-size: 13px; font-weight: 500; }
+  .payload-item .p-detail {
+    font-size: 11px; color: var(--text-dim); margin-top: 4px; line-height: 1.5;
+  }
+
+  .payload-item .p-tags { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
+  .p-tag {
+    font-size: 10px; padding: 1px 6px; border-radius: 3px;
+    border: 1px solid var(--border); color: var(--text-dim);
+  }
+  .p-tag.js { border-color: var(--orange); color: var(--orange); }
+  .p-tag.no-js { border-color: var(--green); color: var(--green); }
+  .p-tag.collab { border-color: var(--red); color: var(--red); }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 10px; margin-top: 20px; }
+  .btn {
+    padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: 600;
+    border: none; cursor: pointer; transition: all 0.15s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary { background: var(--accent); color: var(--bg); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn .spinner {
+    width: 14px; height: 14px; border: 2px solid transparent;
+    border-top-color: currentColor; border-radius: 50%;
+    animation: spin 0.6s linear infinite; display: none;
+  }
+  .btn.loading .spinner { display: inline-block; }
+  .btn.loading .btn-text { opacity: 0.7; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Results */
+  .results-empty {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; height: 400px; color: var(--text-dim); text-align: center;
+  }
+  .results-empty .icon { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+  .results-empty p { font-size: 14px; max-width: 300px; line-height: 1.6; }
+
+  .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .results-header h2 { font-size: 18px; font-weight: 600; }
+  .results-header .count {
+    background: var(--green); color: var(--bg); font-size: 12px;
+    font-weight: 600; padding: 2px 10px; border-radius: 10px;
+  }
+  .cat-group { margin-bottom: 24px; }
+  .cat-group-title {
+    font-size: 13px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.5px; padding-bottom: 8px; margin-bottom: 10px;
+    border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px;
+  }
+  .r-cat-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .payload-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 12px 16px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 12px; transition: border-color 0.15s;
+  }
+  .payload-card:hover { border-color: var(--accent); }
+  .payload-card .payload-info { flex: 1; }
+  .payload-card .payload-name { font-size: 13px; font-weight: 600; font-family: 'SF Mono', 'Fira Code', monospace; }
+  .payload-card .payload-desc { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .payload-card .payload-size { font-size: 11px; color: var(--text-dim); white-space: nowrap; }
+  .payload-dl {
+    color: var(--accent); text-decoration: none; font-size: 12px; font-weight: 500;
+    white-space: nowrap; padding: 4px 10px; border: 1px solid var(--border);
+    border-radius: 4px; transition: all 0.15s;
+  }
+  .payload-dl:hover { border-color: var(--accent); background: rgba(88,166,255,0.1); }
+
+  .output-path { font-size: 12px; color: var(--text-dim); font-family: 'SF Mono', 'Fira Code', monospace; margin-top: 4px; }
+  .open-folder-link { color: var(--accent); text-decoration: none; font-size: 12px; cursor: pointer; margin-left: 12px; }
+  .open-folder-link:hover { text-decoration: underline; }
+
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; background: var(--green);
+    color: var(--bg); padding: 12px 20px; border-radius: 8px; font-size: 14px;
+    font-weight: 600; transform: translateY(100px); opacity: 0;
+    transition: all 0.3s; z-index: 100;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.error { background: var(--red); }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>PDF Arsenal</h1>
+  <span class="badge">Pentest</span>
+  <span class="sub">Authorized security testing payload generator</span>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <form id="configForm">
+
+      <div class="section-title">Target Configuration</div>
+
+      <div class="field">
+        <label>Collaborator URL <span class="hint">(no protocol)</span></label>
+        <input type="text" name="collaborator" placeholder="abc123.oastify.com">
+      </div>
+      <div class="field">
+        <label>Redirect URL <span class="hint">(full URL for redirect payloads)</span></label>
+        <input type="text" name="redirect_url" placeholder="https://en.wikipedia.org/wiki/Phishing">
+      </div>
+      <div class="field">
+        <label>Company / Org Name <span class="hint">(social engineering context)</span></label>
+        <input type="text" name="company" placeholder="Acme Corp">
+      </div>
+      <div class="field">
+        <label>Custom Alert Text <span class="hint">(for alert payloads)</span></label>
+        <textarea name="alert_text" placeholder="Custom message for app.alert() payloads. Leave empty for default PoC text."></textarea>
+      </div>
+
+      <div class="section-title" style="margin-top: 24px;">Output Directory <span style="color:var(--red);">*</span></div>
+
+      <div class="field">
+        <label>PDF Output Path <span class="hint">(absolute path on this machine)</span></label>
+        <input type="text" name="output_dir" id="outputDirInput" placeholder="/absolute/path/to/output/folder" required>
+        <div class="field-status" id="outputDirStatus"></div>
+        <div class="field-error" id="outputDirError">Output directory is required and must be an absolute path</div>
+      </div>
+
+      <div class="section-title" style="margin-top: 24px;">Logo Upload <span style="color:var(--text-dim); font-weight:400; text-transform:none; letter-spacing:0;">(optional)</span></div>
+
+      <div class="field">
+        <label>Company Logo <span class="hint">(embedded in AcroForm payloads)</span></label>
+        <div class="file-upload">
+          <input type="file" name="logo" accept="image/*" id="logoInput">
+          <div class="label"><strong>Click to upload</strong> or drag a logo here</div>
+          <div class="label" style="font-size:11px; margin-top:4px;">PNG, JPG -- appears on login form payloads for social engineering</div>
+          <img class="preview" id="logoPreview" style="display:none;">
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top: 24px;">Payload Selection</div>
+
+      <label class="select-all-bar" id="selectAllBar">
+        <input type="checkbox" id="selectAllCheck" checked>
+        <span class="bar-label">Test All Conditions</span>
+        <span class="bar-count" id="totalCount">loading...</span>
+      </label>
+
+      <div class="cat-accordion" id="catAccordion">
+        <!-- Populated by JS from /catalog -->
+      </div>
+
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary" id="genBtn">
+          <span class="spinner"></span>
+          <span class="btn-text">Generate Payloads</span>
+        </button>
+        <button type="button" class="btn btn-secondary" id="zipBtn">
+          <span class="spinner"></span>
+          <span class="btn-text">Download ZIP</span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <div class="main" id="resultsPanel">
+    <div class="results-empty" id="emptyState">
+      <div class="icon">&#9881;</div>
+      <p>Configure your engagement parameters, select payloads, and click <strong>Generate Payloads</strong> to build your PDF arsenal.</p>
+    </div>
+    <div id="resultsContent" style="display:none;"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let CATALOG = {};
+
+function showToast(msg, isError) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+function formatSize(bytes) {
+  return bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(1) + ' KB';
+}
+
+// --- Load catalog and build the accordion ---
+async function loadCatalog() {
+  const resp = await fetch('/catalog');
+  CATALOG = await resp.json();
+  renderAccordion();
+}
+
+function renderAccordion() {
+  const container = document.getElementById('catAccordion');
+  let totalPayloads = 0;
+  let html = '';
+
+  for (const [catId, cat] of Object.entries(CATALOG)) {
+    const payloadKeys = Object.keys(cat.payloads);
+    totalPayloads += payloadKeys.length;
+
+    html += '<div class="cat-block" data-cat="' + catId + '">';
+
+    // Category header
+    html += '<div class="cat-header" data-cat="' + catId + '">';
+    html += '<input type="checkbox" class="cat-check" data-cat="' + catId + '" checked onclick="event.stopPropagation()">';
+    html += '<span class="cat-dot" style="background:' + cat.color + '"></span>';
+    html += '<div class="cat-info">';
+    html += '<div class="cat-label">' + cat.label + '</div>';
+    html += '<div class="cat-desc-short">' + cat.desc + '</div>';
+    html += '</div>';
+    html += '<span class="cat-count">' + payloadKeys.length + '</span>';
+    html += '<svg class="chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>';
+    html += '</div>';
+
+    // Payload list (collapsed)
+    html += '<div class="cat-payloads" data-cat="' + catId + '">';
+    for (const [fn, p] of Object.entries(cat.payloads)) {
+      html += '<label class="payload-item">';
+      html += '<input type="checkbox" class="payload-check" data-cat="' + catId + '" value="' + fn + '" checked>';
+      html += '<div class="p-info">';
+      html += '<div class="p-label">' + p.label + '</div>';
+      html += '<div class="p-detail">' + p.detail + '</div>';
+      html += '<div class="p-tags">';
+      if (p.requires_js) {
+        html += '<span class="p-tag js">JavaScript</span>';
+      } else {
+        html += '<span class="p-tag no-js">No JS</span>';
+      }
+      if (p.requires_collaborator) {
+        html += '<span class="p-tag collab">Collaborator</span>';
+      }
+      if (p.requires_redirect_url) {
+        html += '<span class="p-tag" style="border-color:var(--green);color:var(--green);">Redirect URL</span>';
+      }
+      if (p.uses_logo) {
+        html += '<span class="p-tag" style="border-color:var(--purple);color:var(--purple);">Uses Logo</span>';
+      }
+      html += '</div></div></label>';
+    }
+    html += '</div></div>';
+  }
+
+  container.innerHTML = html;
+  document.getElementById('totalCount').textContent = totalPayloads + ' payloads';
+
+  // Bind accordion toggle
+  container.querySelectorAll('.cat-header').forEach(h => {
+    h.addEventListener('click', function(e) {
+      if (e.target.type === 'checkbox') return;
+      this.classList.toggle('open');
+      const panel = this.nextElementSibling;
+      panel.classList.toggle('open');
+    });
+  });
+
+  // Bind category checkbox -> toggle all payloads in category
+  container.querySelectorAll('.cat-check').forEach(cb => {
+    cb.addEventListener('change', function() {
+      const cat = this.dataset.cat;
+      document.querySelectorAll('.payload-check[data-cat="' + cat + '"]')
+        .forEach(p => p.checked = this.checked);
+      syncSelectAll();
+    });
+  });
+
+  // Bind individual payload checkbox -> sync category and select-all
+  container.querySelectorAll('.payload-check').forEach(cb => {
+    cb.addEventListener('change', function() {
+      syncCategoryCheck(this.dataset.cat);
+      syncSelectAll();
+    });
+  });
+}
+
+function syncCategoryCheck(catId) {
+  const payloads = document.querySelectorAll('.payload-check[data-cat="' + catId + '"]');
+  const catCheck = document.querySelector('.cat-check[data-cat="' + catId + '"]');
+  const allChecked = Array.from(payloads).every(c => c.checked);
+  const noneChecked = Array.from(payloads).every(c => !c.checked);
+  catCheck.checked = allChecked;
+  catCheck.indeterminate = !allChecked && !noneChecked;
+}
+
+function syncSelectAll() {
+  const all = document.querySelectorAll('.payload-check');
+  const selectAll = document.getElementById('selectAllCheck');
+  const allChecked = Array.from(all).every(c => c.checked);
+  const noneChecked = Array.from(all).every(c => !c.checked);
+  selectAll.checked = allChecked;
+  selectAll.indeterminate = !allChecked && !noneChecked;
+
+  const count = Array.from(all).filter(c => c.checked).length;
+  document.getElementById('totalCount').textContent = count + ' / ' + all.length + ' selected';
+}
+
+// Select All toggle
+document.getElementById('selectAllCheck').addEventListener('change', function() {
+  const checked = this.checked;
+  document.querySelectorAll('.payload-check').forEach(c => c.checked = checked);
+  document.querySelectorAll('.cat-check').forEach(c => { c.checked = checked; c.indeterminate = false; });
+  syncSelectAll();
+});
+
+// --- Output dir validation ---
+const outputDirInput = document.getElementById('outputDirInput');
+const outputDirError = document.getElementById('outputDirError');
+const outputDirStatus = document.getElementById('outputDirStatus');
+let validateTimer = null;
+
+outputDirInput.addEventListener('input', function() {
+  this.classList.remove('error', 'valid', 'warning');
+  outputDirError.classList.remove('show');
+  outputDirStatus.classList.remove('show', 'ok', 'warn', 'err');
+
+  clearTimeout(validateTimer);
+  const val = this.value.trim();
+  if (!val) return;
+
+  validateTimer = setTimeout(() => validateDirAsync(val), 400);
+});
+
+async function validateDirAsync(path) {
+  try {
+    const resp = await fetch('/validate-dir', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({path: path}),
+    });
+    const data = await resp.json();
+    outputDirStatus.classList.add('show');
+
+    if (data.valid && data.exists) {
+      outputDirInput.classList.add('valid');
+      outputDirStatus.className = 'field-status show ok';
+      outputDirStatus.textContent = 'Directory exists: ' + data.resolved;
+    } else if (data.valid && !data.exists) {
+      outputDirInput.classList.add('warning');
+      outputDirStatus.className = 'field-status show warn';
+      outputDirStatus.textContent = 'Will be created: ' + data.resolved;
+    } else {
+      outputDirInput.classList.add('error');
+      outputDirStatus.className = 'field-status show err';
+      outputDirStatus.textContent = data.reason;
+    }
+  } catch (e) {}
+}
+
+function validateOutputDir() {
+  const val = outputDirInput.value.trim();
+  if (!val || !val.startsWith('/')) {
+    outputDirInput.classList.add('error');
+    outputDirError.classList.add('show');
+    outputDirInput.focus();
+    return false;
+  }
+  return true;
+}
+
+// Logo preview
+document.getElementById('logoInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  const preview = document.getElementById('logoPreview');
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (ev) => { preview.src = ev.target.result; preview.style.display = 'block'; };
+    reader.readAsDataURL(file);
+  } else { preview.style.display = 'none'; }
+});
+
+// --- Get selected payload filenames ---
+function getSelectedPayloads() {
+  return Array.from(document.querySelectorAll('.payload-check:checked')).map(c => c.value);
+}
+
+// --- Build FormData with selected_payloads ---
+function buildFormData() {
+  const form = document.getElementById('configForm');
+  const fd = new FormData(form);
+  // Remove any stale entries
+  fd.delete('selected_payloads');
+  // Add selected payloads
+  getSelectedPayloads().forEach(fn => fd.append('selected_payloads', fn));
+  return fd;
+}
+
+// --- Generate ---
+document.getElementById('configForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  if (!validateOutputDir()) return;
+  if (getSelectedPayloads().length === 0) { showToast('Select at least one payload', true); return; }
+
+  const btn = document.getElementById('genBtn');
+  btn.classList.add('loading'); btn.disabled = true;
+
+  try {
+    const resp = await fetch('/generate', { method: 'POST', body: buildFormData() });
+    const data = await resp.json();
+    if (data.success) {
+      renderResults(data);
+      showToast(data.total + ' payloads generated');
+    } else {
+      showToast(data.error || 'Generation failed', true);
+    }
+  } catch (err) {
+    showToast('Error: ' + err.message, true);
+  } finally {
+    btn.classList.remove('loading'); btn.disabled = false;
+  }
+});
+
+// --- ZIP download ---
+document.getElementById('zipBtn').addEventListener('click', async function() {
+  if (!validateOutputDir()) return;
+  if (getSelectedPayloads().length === 0) { showToast('Select at least one payload', true); return; }
+
+  const btn = this;
+  btn.classList.add('loading'); btn.disabled = true;
+
+  try {
+    const resp = await fetch('/download-zip', { method: 'POST', body: buildFormData() });
+    if (!resp.ok) throw new Error('ZIP generation failed');
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = resp.headers.get('content-disposition')?.split('filename=')[1] || 'pdf_arsenal.zip';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('ZIP downloaded');
+  } catch (err) {
+    showToast('Error: ' + err.message, true);
+  } finally {
+    btn.classList.remove('loading'); btn.disabled = false;
+  }
+});
+
+// --- Render results ---
+const CAT_COLORS = {};
+function renderResults(data) {
+  document.getElementById('emptyState').style.display = 'none';
+  const container = document.getElementById('resultsContent');
+  container.style.display = 'block';
+  const outputDir = data.output_dir;
+
+  // Build color map from catalog
+  for (const [catId, cat] of Object.entries(CATALOG)) {
+    CAT_COLORS[catId] = cat.color;
+  }
+  const CAT_LABELS = {};
+  for (const [catId, cat] of Object.entries(CATALOG)) {
+    CAT_LABELS[catId] = cat.label;
+  }
+
+  let html = '<div class="results-header">';
+  html += '<h2>Generated Payloads</h2>';
+  html += '<span class="count">' + data.total + ' files</span>';
+  html += '</div>';
+  html += '<div class="output-path">Output: ' + outputDir;
+  html += ' <a class="open-folder-link" href="/open-folder?dir=' + encodeURIComponent(outputDir) + '" target="_blank">Open folder</a>';
+  html += '</div><br>';
+
+  for (const [cat, payloads] of Object.entries(data.grouped)) {
+    const color = CAT_COLORS[cat] || '#8b949e';
+    const label = CAT_LABELS[cat] || cat;
+    html += '<div class="cat-group">';
+    html += '<div class="cat-group-title"><span class="r-cat-dot" style="background:' + color + '"></span>' + label + '</div>';
+    for (const p of payloads) {
+      html += '<div class="payload-card"><div class="payload-info">';
+      html += '<div class="payload-name">' + p.filename + '</div>';
+      html += '<div class="payload-desc">' + p.desc + '</div>';
+      html += '</div>';
+      html += '<div class="payload-size">' + formatSize(p.size) + '</div>';
+      html += '<a class="payload-dl" href="/download/' + p.filename + '?dir=' + encodeURIComponent(outputDir) + '">Download</a>';
+      html += '</div>';
+    }
+    html += '</div>';
+  }
+
+  container.innerHTML = html;
+}
+
+// Init
+loadCatalog();
+</script>
+</body>
+</html>

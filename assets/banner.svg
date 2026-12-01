@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 280" role="img" aria-label="PDF Arsenal">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/>
+      <stop offset="1" stop-color="#161b22"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#58a6ff"/>
+      <stop offset="0.5" stop-color="#bc8cff"/>
+      <stop offset="1" stop-color="#f778ba"/>
+    </linearGradient>
+    <linearGradient id="docFace" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2129"/>
+      <stop offset="1" stop-color="#0d1117"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="920" height="280" fill="url(#bg)"/>
+
+  <g stroke="#30363d" stroke-width="0.6" opacity="0.35">
+    <path d="M0,70 H920 M0,140 H920 M0,210 H920"/>
+    <path d="M230,0 V280 M460,0 V280 M690,0 V280"/>
+  </g>
+
+  <g transform="translate(70,70)">
+    <path d="M0,0 L80,0 L112,32 L112,140 L0,140 Z" fill="url(#docFace)" stroke="#58a6ff" stroke-width="2.5"/>
+    <path d="M80,0 L80,32 L112,32 Z" fill="#30363d" stroke="#58a6ff" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="18" y="58" width="76" height="26" rx="3" fill="#58a6ff"/>
+    <text x="56" y="76" font-family="-apple-system,'Segoe UI','SF Mono',monospace" font-size="16" font-weight="800" fill="#0d1117" text-anchor="middle" letter-spacing="2">PDF</text>
+    <text x="18" y="108" font-family="'SF Mono','Fira Code',monospace" font-size="9" fill="#8b949e">25 50 44 46 2D 31 2E 34</text>
+    <text x="18" y="122" font-family="'SF Mono','Fira Code',monospace" font-size="9" fill="#8b949e">2F 4F 70 65 6E 41 63 74</text>
+  </g>
+
+  <g transform="translate(182,140)" stroke="#f85149" stroke-width="2" fill="none" opacity="0.9">
+    <circle r="26"/>
+    <circle r="12"/>
+    <line x1="-36" y1="0" x2="-26" y2="0"/>
+    <line x1="26" y1="0" x2="36" y2="0"/>
+    <line x1="0" y1="-36" x2="0" y2="-26"/>
+    <line x1="0" y1="26" x2="0" y2="36"/>
+    <circle r="1.8" fill="#f85149"/>
+  </g>
+
+  <text x="255" y="145" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="68" font-weight="900" fill="#e6edf3" letter-spacing="-2">PDF ARSENAL</text>
+  <rect x="257" y="162" width="340" height="3" rx="1.5" fill="url(#accent)"/>
+
+  <text x="257" y="196" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="500" fill="#8b949e">Native-byte PDF payload forge for authorized adversarial testing.</text>
+
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="700">
+    <g transform="translate(257,218)">
+      <rect width="96" height="22" rx="11" fill="#58a6ff22" stroke="#58a6ff" stroke-width="1"/>
+      <text x="48" y="15" fill="#58a6ff" text-anchor="middle">11 PAYLOADS</text>
+    </g>
+    <g transform="translate(361,218)">
+      <rect width="104" height="22" rx="11" fill="#3fb95022" stroke="#3fb950" stroke-width="1"/>
+      <text x="52" y="15" fill="#3fb950" text-anchor="middle">ZERO PDF DEPS</text>
+    </g>
+    <g transform="translate(473,218)">
+      <rect width="100" height="22" rx="11" fill="#bc8cff22" stroke="#bc8cff" stroke-width="1"/>
+      <text x="50" y="15" fill="#bc8cff" text-anchor="middle">RAW PDF 1.4</text>
+    </g>
+    <g transform="translate(581,218)">
+      <rect width="120" height="22" rx="11" fill="#f8514922" stroke="#f85149" stroke-width="1"/>
+      <text x="60" y="15" fill="#f85149" text-anchor="middle">AUTHORIZED ONLY</text>
+    </g>
+  </g>
+</svg>
